@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="description" content="Ficha de personagem e mesa de dados para sua campanha de RPG sobrenatural.">
+  <title>Beacon Hills VTT — Ficha de RPG</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e14;
+      --panel: #131822;
+      --panel-alt: #1a2130;
+      --border: #2a3447;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgb(225 29 72 / 10%), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--panel-alt);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 650;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #222b3d;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.danger {
+      border-color: #7f1d1d;
+      color: #fca5a5;
+    }
+
+    button.danger:hover {
+      background: #7f1d1d;
+      color: #fff;
+    }
+
+    .page-header,
+    .container {
+      width: min(1200px, 100%);
+      margin-inline: auto;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+
+    .card {
+      min-width: 0;
+      margin-bottom: 18px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgb(26 33 48 / 25%), transparent 45%), var(--panel);
+      box-shadow: 0 12px 35px rgb(0 0 0 / 12%);
+    }
+
+    .card h2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 15px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.98rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .grid-2,
+    .grid-3 {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 650;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .status-box,
+    .attr-box {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--panel-alt);
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-weight: 700;
+    }
+
+    .status-header span:last-child {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 11px;
+      margin-bottom: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+    }
+
+    .bar-fill {
+      width: 100%;
+      height: 100%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .status-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-controls button {
+      min-width: 40px;
+      min-height: 34px;
+      padding: 4px 8px;
+    }
+
+    .status-controls input {
+      width: 62px;
+      padding: 5px;
+      text-align: center;
+    }
+
+    .status-controls label {
+      margin: 0 0 0 4px;
+    }
+
+    .attr-box {
+      padding: 10px;
+      text-align: center;
+    }
+
+    .attr-box label {
+      min-height: 2.4em;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .attr-box input {
+      margin: 4px 0 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .attr-box button {
+      width: 100%;
+      padding: 5px;
+      font-size: 0.8rem;
+    }
+
+    .roll-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .dice-btn {
+      min-height: 47px;
+      padding: 8px 5px;
+      font-size: 1rem;
+      font-weight: 750;
+    }
+
+    .roll-log {
+      display: flex;
+      height: 290px;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .log-item {
+      padding: 8px 10px;
+      overflow-wrap: anywhere;
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      background: var(--panel-alt);
+      font-size: 0.9rem;
+    }
+
+    .log-item.crit {
+      border-left-color: var(--green);
+    }
+
+    .log-item.fumble {
+      border-left-color: var(--amber);
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .log-result {
+      font-size: 1.03rem;
+      font-weight: 750;
+    }
+
+    .empty-log {
+      margin: auto;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .wide-button {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 2;
+      max-width: min(420px, calc(100vw - 36px));
+      padding: 10px 16px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 8px;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 550px) {
+      body {
+        padding: 12px;
+      }
+
+      .page-header {
+        align-items: flex-start;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .header-actions button {
+        flex: 1 1 145px;
+      }
+
+      .grid-2,
+      .roll-options {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .status-controls {
+        gap: 5px;
+      }
+
+      .status-controls input {
+        width: 54px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>Beacon Hills <span>VTT</span></h1>
+      <p class="subtitle">Ficha de personagem e mesa de dados para sua campanha</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="copy-summary">Copiar resumo</button>
+      <button type="button" id="export-backup">Baixar backup (.json)</button>
+      <button type="button" class="danger" id="reset-sheet">Limpar ficha</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-label="Ficha do personagem">
+      <div class="card">
+        <h2>Identidade &amp; Sobrenatural</h2>
+        <div class="grid-2">
+          <div>
+            <label for="nome">Nome do personagem</label>
+            <input type="text" id="nome" placeholder="Ex.: Scott McCall">
+          </div>
+          <div>
+            <label for="especie">Espécie / Classe</label>
+            <select id="especie">
+              <option value="Lobisomem Beta">Lobisomem (Beta)</option>
+              <option value="Lobisomem Alfa">Lobisomem (Alfa)</option>
+              <option value="Lobisomem Ômega">Lobisomem (Ômega)</option>
+              <option value="Banshee">Banshee</option>
+              <option value="Kitsune">Kitsune</option>
+              <option value="Coiote Lobisomem">Coiote Lobisomem</option>
+              <option value="Caçador">Caçador</option>
+              <option value="Druida / Emissário">Druida / Emissário</option>
+              <option value="Quimera">Quimera</option>
+              <option value="Cão do Inferno">Cão do Inferno</option>
+              <option value="Humano">Humano</option>
+            </select>
+          </div>
+          <div>
+            <label for="alcateia">Alcateia / Afiliação</label>
+            <input type="text" id="alcateia" placeholder="Ex.: Alcateia McCall">
+          </div>
+          <div>
+            <label for="ancora">Âncora de controle</label>
+            <input type="text" id="ancora" placeholder="Ex.: Família, amizade, propósito...">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Estado Vital &amp; Controle Sobrenatural</h2>
+        <div class="grid-2">
+          <div class="status-box">
+            <div class="status-header">
+              <span>Pontos de vida (HP)</span>
+              <span id="hp-display">20 / 20</span>
+            </div>
+            <div class="bar-bg" role="progressbar" id="hp-progress" aria-label="Pontos de vida" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20">
+              <div id="hp-bar" class="bar-fill"></div>
+            </div>
+            <div class="status-controls">
+              <button type="button" data-status="hp" data-delta="-1" aria-label="Diminuir vida em 1">-1</button>
+              <button type="button" data-status="hp" data-delta="1" aria-label="Aumentar vida em 1">+1</button>
+              <label for="hpAtual">Atual:</label>
+              <input type="number" id="hpAtual" value="20" min="0">
+              <label for="hpMax">Máx:</label>
+              <input type="number" id="hpMax" value="20" min="1">
+            </div>
+          </div>
+
+          <div class="status-box">
+            <div class="status-header">
+              <span>Controle (Lua Cheia / Fúria)</span>
+              <span id="ctrl-display">10 / 10</span>
+            </div>
+            <div class="bar-bg" role="progressbar" id="ctrl-progress" aria-label="Controle sobrenatural" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10">
+              <div id="ctrl-bar" class="bar-fill"></div>
+            </div>
+            <div class="status-controls">
+              <button type="button" data-status="ctrl" data-delta="-1" aria-label="Diminuir controle em 1">-1</button>
+              <button type="button" data-status="ctrl" data-delta="1" aria-label="Aumentar controle em 1">+1</button>
+              <label for="ctrlAtual">Atual:</label>
+              <input type="number" id="ctrlAtual" value="10" min="0">
+              <label for="ctrlMax">Máx:</label>
+              <input type="number" id="ctrlMax" value="10" min="1">
+            </div>
+            <button type="button" class="primary wide-button" id="control-test">Fazer teste de controle (d20)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Atributos (d20 + atributo)</h2>
+        <div class="grid-3">
+          <div class="attr-box">
+            <label for="forca">Força</label>
+            <input type="number" id="forca" value="2">
+            <button type="button" data-attribute="forca" data-name="Força">Rolar Força</button>
+          </div>
+          <div class="attr-box">
+            <label for="agilidade">Agilidade</label>
+            <input type="number" id="agilidade" value="2">
+            <button type="button" data-attribute="agilidade" data-name="Agilidade">Rolar Agilidade</button>
+          </div>
+          <div class="attr-box">
+            <label for="vigor">Vigor</label>
+            <input type="number" id="vigor" value="2">
+            <button type="button" data-attribute="vigor" data-name="Vigor">Rolar Vigor</button>
+          </div>
+          <div class="attr-box">
+            <label for="instinto">Instinto / Sentidos</label>
+            <input type="number" id="instinto" value="3">
+            <button type="button" data-attribute="instinto" data-name="Instinto">Rolar Instinto</button>
+          </div>
+          <div class="attr-box">
+            <label for="razao">Razão / Pesquisa</label>
+            <input type="number" id="razao" value="1">
+            <button type="button" data-attribute="razao" data-name="Razão">Rolar Razão</button>
+          </div>
+          <div class="attr-box">
+            <label for="carisma">Carisma / Liderança</label>
+            <input type="number" id="carisma" value="1">
+            <button type="button" data-attribute="carisma" data-name="Carisma">Rolar Carisma</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Poderes, Habilidades &amp; Inventário</h2>
+        <div class="grid-2">
+          <div>
+            <label for="habilidades">Poderes sobrenaturais / Perícias</label>
+            <textarea id="habilidades" placeholder="Ex.: Garras, presas, regeneração, sentidos aguçados..."></textarea>
+          </div>
+          <div>
+            <label for="inventario">Equipamentos &amp; Itens</label>
+            <textarea id="inventario" placeholder="Ex.: Acônito, taco de lacrosse, besta..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Rolador de dados e anotações">
+      <div class="card">
+        <h2>
+          <span>Mesa de dados</span>
+          <button type="button" id="clear-history" style="min-height: 30px; padding: 4px 9px; font-size: 0.76rem;">Limpar</button>
+        </h2>
+
+        <div class="roll-options">
+          <div>
+            <label for="modificador">Modificador extra</label>
+            <input type="number" id="modificador" value="0">
+          </div>
+          <div>
+            <label for="modoRolagem">Modo de rolagem</label>
+            <select id="modoRolagem">
+              <option value="normal">Normal (1 dado)</option>
+              <option value="vantagem">Vantagem (maior de 2)</option>
+              <option value="desvantagem">Desvantagem (menor de 2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="dice-grid" aria-label="Escolha um dado para rolar">
+          <button type="button" class="dice-btn" data-die="4">d4</button>
+          <button type="button" class="dice-btn" data-die="6">d6</button>
+          <button type="button" class="dice-btn" data-die="8">d8</button>
+          <button type="button" class="dice-btn" data-die="10">d10</button>
+          <button type="button" class="dice-btn" data-die="12">d12</button>
+          <button type="button" class="dice-btn" data-die="20">d20</button>
+          <button type="button" class="dice-btn" data-die="100">d100</button>
+          <button type="button" class="dice-btn primary" data-die="20" data-label="Ação rápida">20!</button>
+        </div>
+
+        <label id="roll-log-label" for="roll-log">Histórico da sessão</label>
+        <div id="roll-log" class="roll-log" role="log" aria-live="polite" aria-labelledby="roll-log-label"></div>
+      </div>
+
+      <div class="card">
+        <h2>Anotações da campanha / Pistas</h2>
+        <label for="notas">Anotações</label>
+        <textarea id="notas" style="min-height: 185px;" placeholder="Anote pistas, personagens, fases da lua ou objetivos da sessão..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    const CHAVE_FICHA = "teenWolfRPG_ficha_v1";
+    const CHAVE_HISTORICO = "teenWolfRPG_historico_v1";
+    const CAMPOS_FICHA = [
+      "nome", "especie", "alcateia", "ancora", "hpAtual", "hpMax",
+      "ctrlAtual", "ctrlMax", "forca", "agilidade", "vigor", "instinto",
+      "razao", "carisma", "habilidades", "inventario", "notas",
+      "modificador", "modoRolagem"
+    ];
+    const MAX_HISTORICO = 100;
+    let historico = [];
+    let toastTimer;
+
+    function mostrarAviso(mensagem) {
+      const toast = document.getElementById("toast");
+      toast.textContent = mensagem;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function lerFicha() {
+      const dados = {};
+      CAMPOS_FICHA.forEach((id) => {
+        dados[id] = document.getElementById(id).value;
+      });
+      return dados;
+    }
+
+    function salvarDados() {
+      try {
+        localStorage.setItem(CHAVE_FICHA, JSON.stringify(lerFicha()));
+        localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(historico));
+      } catch (erro) {
+        console.error("Não foi possível salvar os dados:", erro);
+        mostrarAviso("Não foi possível salvar. Verifique o espaço disponível no navegador.");
+      }
+    }
+
+    function carregarDados() {
+      try {
+        const salvo = localStorage.getItem(CHAVE_FICHA);
+        if (salvo) {
+          const dados = JSON.parse(salvo);
+          if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
+            throw new Error("O formato da ficha salva é inválido.");
+          }
+          CAMPOS_FICHA.forEach((id) => {
+            if (typeof dados[id] === "string" || typeof dados[id] === "number") {
+              document.getElementById(id).value = String(dados[id]);
+            }
+          });
+        }
+
+        const historicoSalvo = localStorage.getItem(CHAVE_HISTORICO);
+        if (historicoSalvo) {
+          const dadosHistorico = JSON.parse(historicoSalvo);
+          if (!Array.isArray(dadosHistorico)) {
+            throw new Error("O formato do histórico salvo é inválido.");
+          }
+          historico = dadosHistorico
+            .filter((item) => item && typeof item === "object" &&
+              typeof item.label === "string" && typeof item.timestamp === "string" &&
+              typeof item.resultado === "number" && Number.isFinite(item.resultado))
+            .slice(0, MAX_HISTORICO);
+        }
+      } catch (erro) {
+        console.error("Não foi possível carregar os dados salvos:", erro);
+        mostrarAviso("Não foi possível carregar os dados salvos.");
+      }
+      atualizarBarras(false);
+      renderizarHistorico();
+    }
+
+    function numeroDoCampo(id, padrao = 0) {
+      const valor = Number(document.getElementById(id).value);
+      return Number.isFinite(valor) ? valor : padrao;
+    }
+
+    function atualizarBarras(salvar = true) {
+      const hpMax = Math.max(1, numeroDoCampo("hpMax", 20));
+      const ctrlMax = Math.max(1, numeroDoCampo("ctrlMax", 10));
+      const hpAtual = Math.min(hpMax, Math.max(0, numeroDoCampo("hpAtual", 0)));
+      const ctrlAtual = Math.min(ctrlMax, Math.max(0, numeroDoCampo("ctrlAtual", 0)));
+
+      document.getElementById("hpMax").value = hpMax;
+      document.getElementById("ctrlMax").value = ctrlMax;
+      document.getElementById("hpAtual").value = hpAtual;
+      document.getElementById("ctrlAtual").value = ctrlAtual;
+
+      const hpPercentual = (hpAtual / hpMax) * 100;
+      const ctrlPercentual = (ctrlAtual / ctrlMax) * 100;
+      const hpBarra = document.getElementById("hp-bar");
+      hpBarra.style.width = hpPercentual + "%";
+      hpBarra.style.backgroundColor = hpPercentual <= 25 ? "#ef4444" :
+        hpPercentual <= 50 ? "#f59e0b" : "#10b981";
+
+      const ctrlBarra = document.getElementById("ctrl-bar");
+      ctrlBarra.style.width = ctrlPercentual + "%";
+      ctrlBarra.style.backgroundColor = ctrlPercentual <= 30 ? "#e11d48" : "#3b82f6";
+
+      document.getElementById("hp-display").textContent = `${hpAtual} / ${hpMax}`;
+      document.getElementById("ctrl-display").textContent = `${ctrlAtual} / ${ctrlMax}`;
+      document.getElementById("hp-progress").setAttribute("aria-valuemax", hpMax);
+      document.getElementById("hp-progress").setAttribute("aria-valuenow", hpAtual);
+      document.getElementById("ctrl-progress").setAttribute("aria-valuemax", ctrlMax);
+      document.getElementById("ctrl-progress").setAttribute("aria-valuenow", ctrlAtual);
+      if (salvar) salvarDados();
+    }
+
+    function alterarStatus(tipo, delta) {
+      const atualId = tipo === "hp" ? "hpAtual" : "ctrlAtual";
+      const maxId = tipo === "hp" ? "hpMax" : "ctrlMax";
+      const maximo = Math.max(1, numeroDoCampo(maxId, 1));
+      const atual = numeroDoCampo(atualId, 0);
+      document.getElementById(atualId).value = Math.min(maximo, Math.max(0, atual + delta));
+      atualizarBarras();
+    }
+
+    function numeroAleatorio(lados) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const limite = Math.floor(4294967296 / lados) * lados;
+        const array = new Uint32Array(1);
+        let valor;
+        do {
+          window.crypto.getRandomValues(array);
+          valor = array[0];
+        } while (valor >= limite);
+        return (valor % lados) + 1;
+      }
+      return Math.floor(Math.random() * lados) + 1;
+    }
+
+    function rolarDado(lados, rotulo = "", bonus = 0) {
+      const modo = document.getElementById("modoRolagem").value;
+      const quantidade = modo === "normal" ? 1 : 2;
+      const resultados = Array.from({ length: quantidade }, () => numeroAleatorio(lados));
+      const dado = modo === "vantagem" ? Math.max(...resultados) :
+        modo === "desvantagem" ? Math.min(...resultados) : resultados[0];
+      const modificador = numeroDoCampo("modificador", 0);
+      const total = dado + modificador + bonus;
+      const nomeModo = modo === "normal" ? "" :
+        ` • ${modo === "vantagem" ? "Vantagem" : "Desvantagem"}`;
+      const etiqueta = `${rotulo ? rotulo + " — " : ""}d${lados}${nomeModo}`;
+      const detalhe = quantidade === 2 ? ` (${resultados.join(" e ")})` : "";
+      const totalModificador = modificador + bonus;
+      const item = {
+        label: etiqueta,
+        timestamp: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        resultado: total,
+        detalhe: `${dado}${detalhe}${totalModificador === 0 ? "" : ` ${totalModificador > 0 ? "+" : "−"} ${Math.abs(totalModificador)}`}`,
+        sides: lados,
+        raw: dado
+      };
+      historico.unshift(item);
+      historico = historico.slice(0, MAX_HISTORICO);
+      renderizarHistorico();
+      salvarDados();
+    }
+
+    function rolarAtributo(nome, id) {
+      const valorAtributo = numeroDoCampo(id, 0);
+      rolarDado(20, nome, valorAtributo);
+    }
+
+    function testeControle() {
+      rolarDado(20, "Teste de controle");
+    }
+
+    function renderizarHistorico() {
+      const log = document.getElementById("roll-log");
+      log.replaceChildren();
+      if (historico.length === 0) {
+        const vazio = document.createElement("p");
+        vazio.className = "empty-log";
+        vazio.textContent = "Suas rolagens aparecerão aqui.";
+        log.append(vazio);
+        return;
+      }
+
+      historico.forEach((item) => {
+        const linha = document.createElement("article");
+        const critico = item.sides === 20 && item.raw === 20;
+        const falha = item.sides === 20 && item.raw === 1;
+        linha.className = `log-item${critico ? " crit" : falha ? " fumble" : ""}`;
+
+        const topo = document.createElement("div");
+        topo.className = "log-top";
+        const tipo = document.createElement("span");
+        tipo.textContent = item.label;
+        const horario = document.createElement("time");
+        horario.textContent = item.timestamp;
+        topo.append(tipo, horario);
+
+        const resultado = document.createElement("div");
+        resultado.className = "log-result";
+        resultado.textContent = `Resultado: ${item.resultado} (${item.detalhe})${critico ? " — Crítico!" : falha ? " — Falha crítica!" : ""}`;
+        linha.append(topo, resultado);
+        log.append(linha);
+      });
+    }
+
+    async function copiarResumo() {
+      const ficha = lerFicha();
+      const resumo = [
+        `PERSONAGEM: ${ficha.nome || "Sem nome"}`,
+        `Espécie / Classe: ${ficha.especie}`,
+        `Alcateia / Afiliação: ${ficha.alcateia || "—"}`,
+        `Âncora: ${ficha.ancora || "—"}`,
+        `Vida: ${ficha.hpAtual} / ${ficha.hpMax}`,
+        `Controle: ${ficha.ctrlAtual} / ${ficha.ctrlMax}`,
+        `Atributos: Força ${ficha.forca} | Agilidade ${ficha.agilidade} | Vigor ${ficha.vigor} | Instinto ${ficha.instinto} | Razão ${ficha.razao} | Carisma ${ficha.carisma}`,
+        `Poderes / Perícias: ${ficha.habilidades || "—"}`,
+        `Inventário: ${ficha.inventario || "—"}`,
+        `Anotações: ${ficha.notas || "—"}`
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(resumo);
+        mostrarAviso("Resumo copiado para a área de transferência.");
+      } catch (erro) {
+        console.error("Não foi possível copiar o resumo:", erro);
+        mostrarAviso("Não foi possível copiar. Verifique a permissão do navegador.");
+      }
+    }
+
+    function exportarJSON() {
+      const backup = {
+        versao: 1,
+        exportadoEm: new Date().toISOString(),
+        ficha: lerFicha(),
+        historico
+      };
+      const arquivo = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(arquivo);
+      const link = document.createElement("a");
+      const nome = document.getElementById("nome").value.trim()
+        .replace(/[^\p{L}\p{N}-]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
+      link.href = url;
+      link.download = `ficha-${nome || "personagem"}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      mostrarAviso("Backup da ficha baixado.");
+    }
+
+    function resetarFicha() {
+      if (!window.confirm("Tem certeza de que deseja limpar a ficha e o histórico de rolagens?")) return;
+      CAMPOS_FICHA.forEach((id) => {
+        const elemento = document.getElementById(id);
+        if (elemento instanceof HTMLSelectElement) {
+          elemento.selectedIndex = 0;
+        } else {
+          elemento.value = elemento.defaultValue;
+        }
+      });
+      historico = [];
+      atualizarBarras(false);
+      renderizarHistorico();
+      salvarDados();
+      mostrarAviso("Ficha e histórico limpos.");
+    }
+
+    function limparHistorico() {
+      historico = [];
+      renderizarHistorico();
+      salvarDados();
+      mostrarAviso("Histórico de rolagens limpo.");
+    }
+
+    document.querySelectorAll("[data-status]").forEach((botao) => {
+      botao.addEventListener("click", () => alterarStatus(botao.dataset.status, Number(botao.dataset.delta)));
+    });
+    document.querySelectorAll("[data-die]").forEach((botao) => {
+      botao.addEventListener("click", () => rolarDado(Number(botao.dataset.die), botao.dataset.label || ""));
+    });
+    document.querySelectorAll("[data-attribute]").forEach((botao) => {
+      botao.addEventListener("click", () => rolarAtributo(botao.dataset.name, botao.dataset.attribute));
+    });
+    document.getElementById("hpAtual").addEventListener("input", () => atualizarBarras());
+    document.getElementById("hpMax").addEventListener("input", () => atualizarBarras());
+    document.getElementById("ctrlAtual").addEventListener("input", () => atualizarBarras());
+    document.getElementById("ctrlMax").addEventListener("input", () => atualizarBarras());
+    document.getElementById("control-test").addEventListener("click", testeControle);
+    document.getElementById("copy-summary").addEventListener("click", copiarResumo);
+    document.getElementById("export-backup").addEventListener("click", exportarJSON);
+    document.getElementById("reset-sheet").addEventListener("click", resetarFicha);
+    document.getElementById("clear-history").addEventListener("click", limparHistorico);
+    CAMPOS_FICHA.filter((id) => !["hpAtual", "hpMax", "ctrlAtual", "ctrlMax"].includes(id))
+      .forEach((id) => document.getElementById(id).addEventListener("input", salvarDados));
+    CAMPOS_FICHA.filter((id) => ["especie", "modoRolagem"].includes(id))
+      .forEach((id) => document.getElementById(id).addEventListener("change", salvarDados));
+
+    carregarDados();
+  </script>
+</body>
+</html>
